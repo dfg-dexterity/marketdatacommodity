@@ -21,13 +21,16 @@
   que a B3 não publica fica `null` — nunca zero.
 - Não afirmar o que a B3 não diz: nome de indicador segue a descrição dela; conversão de unidade e
   convenção de cálculo ficam explicadas ao lado da tabela.
+- Fixação e MtM: `fixacao/index.html` é só tela; toda conta fica em `lib/fixacao.js`, e mudança de fórmula
+  exige teste. Nunca mostrar total parcial. O que a pessoa digita não sai do navegador: nada disso em
+  `registrarEvento`, em URL ou em `/api`. Rodar também `node tests/fixacao.smoke.cjs` ao mexer na tela.
 - Arquivos comuns que **não se editam aqui** (são cópias idênticas em outros repositórios):
   `assets/dexterity.css`, `assets/moldura.js`, `assets/favicon.svg`, `assets/dexterity-logo.svg`,
   `scripts/dev.mjs`, `site/casca-site.html`, `vercel.json`. O `site/build.mjs` também é do kit: a
-  entrada `commodities-agricolas` do CATALOGO, da VITRINE e do RODAPE tem de ser replicada nos demais
-  repositórios antes de republicar a vitrine.
+  entradas `commodities-agricolas` e `fixacao-commodities` do CATALOGO, da VITRINE e do RODAPE têm de ser
+  replicadas nos demais repositórios antes de republicar a vitrine.
 - Depois de gerar arquivo, `Moldura.aviso(texto)`. `localStorage` sempre protegido por try/catch.
-- Página do site: editar `site/paginas/commodities-agricolas.json` e rodar `npm run site`; nunca
+- Página do site: editar `site/paginas/<slug>.json` e rodar `npm run site`; nunca
   editar o HTML gerado nem a página no Odoo. Os campos `categoria`, `titulo`, `descricaoCartao` e
   `etiquetas` têm de bater com o CATALOGO de `site/build.mjs`.
 - Visual: paleta e regras de `assets/dexterity.css` (cerceta = alta, âmbar = baixa, vermelho só erro,
