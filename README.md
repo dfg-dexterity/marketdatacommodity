@@ -27,7 +27,9 @@ Endereço público: https://www.dexterityit.com.br/fixacao-commodities (página 
 - Parâmetros: `?embed=1` e `?mercadoria=milho` (o `id` do catálogo).
 - Os números digitados ficam só no navegador (`localStorage`); nunca enviar nem registrar.
 - Fixação a termo sem desconto a valor presente, dito na tela. Café conilon fora até conferir na B3 por que
-  a variação por contrato vem multiplicada pelo dólar.
+  a variação por contrato vem multiplicada pelo dólar (visto em 19/11, 21/12 e 22/12/2026).
+- Dólar: em SJC e ICF a B3 converte o ajuste pelo mesmo dólar da ferramenta (RTDOLD1); em SOY usa outra
+  taxa, 0,15% a 0,26% maior nos pregões de 21 e 22/12/2026. Na soja FOB Santos o valor em R$ é aproximado.
 
 ## Mercadorias
 
