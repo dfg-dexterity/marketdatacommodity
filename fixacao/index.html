@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fixação e MtM de commodities agrícolas: quanto falta fixar da safra</title>
+  <meta name="description"
+    content="Informe a safra e o que já travou em bolsa ou a termo: veja o MtM de hoje em R$ e US$, quanto falta fixar e o preço médio, com os ajustes da B3. Gratuito, sem cadastro." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#1B1B1B" />
+
+  <!-- Endereço público no domínio da Dexterity (ver site/paginas/fixacao-commodities.json). -->
+  <link rel="canonical" href="https://www.dexterityit.com.br/fixacao-commodities" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="Dexterity IT Solutions" />
+  <meta property="og:title" content="Fixação e MtM de commodities agrícolas" />
+  <meta property="og:description" content="Travei parte da safra: quanto ganho ou perco hoje e quanto ainda falta fixar? Ferramenta gratuita da Dexterity." />
+  <meta property="og:url" content="https://www.dexterityit.com.br/fixacao-commodities" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Figtree:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/assets/dexterity.css" />
+  <script>
+    if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.classList.add("modo-embutido");
+  </script>
+
+  <style>
+    /* Estilos próprios desta ferramenta; o sistema visual vem de assets/dexterity.css. */
+    [hidden] { display: none !important; }
+    main { width: var(--dxt-container); margin-inline: auto; padding: 32px 0 0; }
+    main > section { margin-bottom: 16px; padding: 22px; }
+    h2 { margin: 0 0 16px; font-family: var(--dxt-font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.2; text-transform: uppercase; }
+    h2 .n { color: var(--dxt-acc-txt); margin-right: 10px; }
+    a { color: var(--dxt-acc-txt); }
+    .dxt-btn { text-decoration: none; }
+    #resultado { scroll-margin-top: 84px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chips button { padding: 9px 14px; border: 1px solid var(--dxt-line); background: transparent; color: var(--dxt-off); font: inherit; cursor: pointer; }
+    .chips button:hover { background: var(--dxt-elevate-1); }
+    .chips button[aria-pressed="true"] { background: var(--dxt-cerceta); border-color: var(--dxt-cerceta); }
+
+    .campos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .campo { min-width: 0; }
+    .campo > label, .rotulo { display: block; margin-bottom: 5px; font-size: 0.8125rem; color: var(--dxt-muted); }
+    .campo .dxt-input, .campo .dxt-select { width: 100%; min-height: 44px; font-size: 1rem; }
+    .campo .dica { margin: 5px 0 0; font-size: 0.8125rem; color: var(--dxt-rotulo); }
+    .campo .erro { margin: 5px 0 0; font-size: 0.8125rem; color: #DD6953; }
+    [aria-invalid="true"] { border-color: var(--dxt-vermelho) !important; }
+    .dxt-input[inputmode] { font-family: var(--dxt-font-mono); font-variant-numeric: tabular-nums; }
+    .dxt-input[type="date"] { color-scheme: dark; }
+
+    details > summary { cursor: pointer; color: var(--dxt-acc-txt); padding: 12px 0; min-height: 44px; }
+    details .campos { margin-top: 4px; }
+
+    .fixacao { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.3fr 44px; gap: 12px; align-items: start; padding: 14px 0; border-top: 1px solid var(--dxt-line); }
+    .fixacao .junto { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+    .fixacao .junto .dxt-select { width: auto; }
+    .remover { width: 44px; height: 44px; margin-top: 23px; border: 0; background: transparent; color: var(--dxt-muted); font-size: 1.375rem; cursor: pointer; }
+    .remover:hover { color: var(--dxt-off); }
+    .acoes { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid var(--dxt-line); }
+    .acoes .dxt-btn, .convite .dxt-btn { min-height: 44px; }
+    .lado { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .aviso { margin: 14px 0 0; padding: 11px 14px; border-left: 2px solid var(--dxt-roxo); background: rgba(152, 86, 154, .1); font-size: 0.9375rem; line-height: 1.55; }
+    .aviso.atencao { border-color: var(--dxt-amarelo); background: rgba(255, 164, 54, .08); }
+    .aviso.falha { border-color: var(--dxt-vermelho); background: rgba(217, 86, 62, .1); }
+    .aviso button { margin-left: 8px; padding: 0; border: 0; background: none; color: var(--dxt-acc-txt); font: inherit; text-decoration: underline; cursor: pointer; }
+
+    .total { font-family: var(--dxt-font-display); font-size: clamp(2.1rem, 9.5vw, 3.75rem); font-weight: 600; line-height: 1.05; }
+    .total small { margin-left: 12px; font-size: 1.5rem; color: var(--dxt-muted); white-space: nowrap; }
+    .total span { white-space: nowrap; }
+    .ganho { color: var(--dxt-acc-txt); }
+    .perda { color: var(--dxt-amarelo); }
+    .frase { max-width: 48em; margin: 12px 0 20px; font-size: 1.0625rem; line-height: 1.55; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--dxt-line); background: var(--dxt-line); }
+    .kpis > div { padding: 14px; background: var(--dxt-surface); }
+    .kpis b { display: block; font-family: var(--dxt-font-display); font-size: 1.75rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+    .kpis small { display: block; margin-top: 4px; font-size: 0.8125rem; line-height: 1.45; color: var(--dxt-muted); }
+    .barra { display: flex; margin: 18px 0; border: 1px solid var(--dxt-line); font-size: 0.875rem; }
+    .barra span { padding: 5px 10px; white-space: nowrap; }
+    .barra .feito { background: var(--dxt-cerceta); }
+    .barra .passou { background: var(--dxt-amarelo); color: #1B1B1B; }
+
+    .posicao { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr) 1.25fr 1.15fr; gap: 10px; align-items: end; padding: 11px 0; border-top: 1px solid var(--dxt-line); }
+    .posicao > div:not(:first-child) { text-align: right; font-family: var(--dxt-font-mono); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+    .posicao > div:not(:first-child)::before { content: attr(data-l); display: block; margin-bottom: 4px; font-family: var(--dxt-font-sans); font-size: 0.8125rem; color: var(--dxt-muted); }
+    .posicao small, .subtotal small { display: block; font-size: 0.8125rem; color: var(--dxt-muted); }
+    .subtotal { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--dxt-line); }
+    .subtotal b { font-family: var(--dxt-font-mono); font-weight: 500; white-space: nowrap; }
+    @media (min-width: 761px) { .posicao + .posicao > div::before { display: none !important; } }
+    .memoria { margin: 0; padding-left: 18px; font-size: 0.9375rem; line-height: 1.7; overflow-wrap: anywhere; }
+
+    .convites { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .convite { display: flex; flex-direction: column; align-items: flex-start; padding: 22px; }
+    .convite h3 { margin: 0 0 6px; font-family: var(--dxt-font-display); font-size: 1.25rem; line-height: 1.2; text-transform: uppercase; }
+    .convite p { margin: 0 0 14px; color: var(--dxt-muted); line-height: 1.5; }
+    .convite .lado, .convite > .dxt-btn { margin-top: auto; }
+    .convite label { display: flex; gap: 8px; margin-bottom: 14px; font-size: 0.875rem; line-height: 1.45; }
+    .fonte { font-size: 0.875rem; line-height: 1.6; color: var(--dxt-muted); }
+
+    @media (max-width: 760px) {
+      main > section, .convite { padding: 16px; }
+      .campos, .kpis { grid-template-columns: 1fr 1fr; }
+      .kpis > div { padding: 12px 10px; }
+      .kpis b { font-size: 1.4375rem; white-space: nowrap; }
+      .campo .dxt-select { padding-left: 10px; padding-right: 26px; background-position: right 8px center; }
+      .fixacao { position: relative; grid-template-columns: 1fr 1fr; padding-top: 34px; }
+      .remover { position: absolute; top: -4px; right: -10px; margin: 0; }
+      .acoes { flex-direction: column; align-items: stretch; }
+      .acoes .dxt-btn { flex: 1; justify-content: center; }
+      .posicao { grid-template-columns: 1fr 1fr; }
+      .posicao > div:first-child { grid-column: 1 / -1; }
+      .posicao > div:not(:first-child) { text-align: left; }
+      .total small { display: block; margin: 6px 0 0; }
+      .convites { grid-template-columns: 1fr; }
+    }
+
+    .modo-embutido { --dxt-container: calc(100% - 32px); }
+    .modo-embutido .dxt-topbar { position: static; backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--dxt-base); }
+    .modo-embutido .dxt-topbar-inner { padding: 10px 0; }
+    .modo-embutido .dxt-topbar .dxt-logo { height: 20px; }
+    .modo-embutido .dxt-pagehead, .modo-embutido .dxt-footer-inner { display: none; }
+    .modo-embutido main { padding-top: 16px; }
+    .modo-embutido .dxt-footer { margin-top: 32px; }
+    .modo-embutido .dxt-footer-nota { border-top: 0; }
+
+    .so-papel { display: none; }
+    @media print {
+      :root { --dxt-base: #fff; --dxt-surface: #fff; --dxt-off: #1B1B1B; --dxt-muted: #555; --dxt-rotulo: #555; --dxt-line: #bbb; --dxt-acc-txt: #00716D; --dxt-amarelo: #8A5200; color-scheme: light; }
+      html, body { overflow: visible !important; background: #fff !important; }
+      .so-papel { display: block; }
+      .dxt-topbar { position: static; }
+      #entrada, #fixacoes, .convites, .dxt-footer-inner, .dxt-pagehead, .nao-imprime { display: none !important; }
+      main { width: 100%; padding: 0; }
+      .posicao { grid-template-columns: 1.5fr repeat(3, 1fr) 1.25fr 1.15fr; }
+      .posicao > div:first-child { grid-column: auto; }
+      .posicao > div:not(:first-child) { text-align: right; font-size: 0.75rem; }
+      .posicao + .posicao > div::before { display: none !important; }
+      .kpis { grid-template-columns: repeat(4, 1fr); }
+      .posicao, .subtotal, .kpis, .memoria li { break-inside: avoid; }
+      .barra span { color: #1B1B1B; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ===================== Barra de marca ===================== -->
+  <div class="dxt-topbar">
+    <div class="dxt-topbar-inner">
+      <a href="https://www.dexterityit.com.br" aria-label="Dexterity IT Solutions — ir para o site">
+        <svg class="dxt-logo" viewBox="0 0 445.4 100" role="img" aria-label="Dexterity IT Solutions"
+             style="--mk:var(--dxt-off);--acc:var(--dxt-cerceta)">
+          <g transform="scale(0.64475) translate(-206.8,-19)">
+                <path fill="var(--mk)" d="M306.8,41.1c0,6.7-1.3,13.1-3.8,19.1s-6.1,11.4-10.8,16.1c-4.7,4.7-10.2,8.4-16.1,10.8c-6,2.5-12.4,3.8-19.1,3.8c-0.2,0-1.8,0-3.4,0c-1.1,0-2.2,0-2.8,0.1c-0.4,0-0.7-0.2-0.9-0.5l-21.6-35.4l-21-34.4c-0.4-0.6,0.1-1.5,0.8-1.5h48.5h49.2c0.5,0,1,0.4,1,1v10V41.1z"/>
+                <path fill="var(--acc)" d="M318.4,40.7c0,0.1,0,0.2,0,0.3c0,0.1,0,0.2,0,0.3c0,0.1,0,0.2,0,0.3c0,0.1,0,0.2,0,0.3c0.1,6.6,1.4,12.9,3.9,18.8c2.5,5.9,6.1,11.3,10.7,15.9c4.7,4.7,10.2,8.4,16.1,10.8c6,2.5,12.4,3.8,19.1,3.8h17.4h15.7c0.8,0,1.2-0.8,0.8-1.5l-10-16.4l-10.9-17.8c-6.8-11.2-14.9-20.2-24.5-26.4c-9.6-6.2-20.8-9.6-33.9-9.6h-3.4c-0.5,0-1,0.4-1,1V30V40.7z"/>
+                <path fill="var(--mk)" d="M306.8,152.3c0-6.7-1.3-13.1-3.8-19.1s-6.1-11.4-10.8-16.1c-4.7-4.7-10.2-8.4-16.1-10.8c-6-2.5-12.4-3.8-19.1-3.8c-0.2,0-1.8,0-3.4,0c-1.1,0-2.2,0-2.8-0.1c-0.4,0-0.7,0.2-0.9,0.5l-21.6,35.4l-21,34.4c-0.4,0.6,0.1,1.5,0.8,1.5h48.5h49.2c0.5,0,1-0.4,1-1v-10V152.3z"/>
+                <path fill="var(--mk)" d="M368.2,102.5c-6.7,0-13.1,1.3-19.1,3.8s-11.4,6.1-16.1,10.8c-4.7,4.7-8.3,10.1-10.8,16.1c-2.5,5.9-3.8,12.4-3.8,19c0,0,0,0.1,0,0.1s0,0.1,0,0.1c0,0,0,0,0,0c0,0,0,0,0,0v5.1v5.1v5.8v4.8c0,0.5,0.5,1,1,1c12.5-0.4,24.5-3.9,35-9.9c10.8-6.2,20.1-15.1,26.8-26.1l10.9-17.8l10-16.3c0.4-0.6-0.1-1.5-0.8-1.5h-15.7H368.2z"/>
+              </g>
+          <g transform="translate(152,17) scale(0.51123) translate(-17.5,-217.5)">
+                <path fill="var(--mk)" d="M41.5,346.9h-23c-0.4,0-0.8-0.4-0.8-0.8V218.6c0-0.4,0.4-0.8,0.8-0.8h23c10.5,0,19.9,5.4,26.3,15.3c7.2,11,10.8,27.6,10.8,49.3c0,21.7-3.6,38.3-10.8,49.3C61.3,341.5,52,346.9,41.5,346.9zM33.9,330.7h7.6c13.1,0,21-18.1,21-48.4s-7.8-48.4-21-48.4h-7.6V330.7z"/>
+                <path fill="var(--mk)" d="M141.3,233.2v-14.6c0-0.4-0.4-0.8-0.8-0.8H93.6c-0.4,0-0.8,0.4-0.8,0.8v55.6v16.2v55.6c0,0.4,0.4,0.8,0.8,0.8h46.9c0.4,0,0.8-0.4,0.8-0.8v-14.6c0-0.4-0.4-0.8-0.8-0.8H109v-40.2h26.4c0.4,0,0.8-0.4,0.8-0.8v-14.6c0-0.4-0.4-0.8-0.8-0.8H109V234h31.5C141,234,141.3,233.7,141.3,233.2z"/>
+                <path fill="var(--mk)" d="M148.8,346.9h15.7c0.3,0,0.6-0.2,0.8-0.5l17-42.3l17,42.3c0.1,0.3,0.4,0.5,0.8,0.5h15.7c0.6,0,1-0.6,0.8-1.1L191,282.3l19.4-48.3h22.8v112c0,0.4,0.4,0.8,0.8,0.8h14.6c0.4,0,0.8-0.4,0.8-0.8V234H274c0.4,0,0.8-0.4,0.8-0.8v-14.6c0-0.4-0.4-0.8-0.8-0.8h-24.6h-16.2h-16.3H200c-0.3,0-0.6,0.2-0.8,0.5l-17,42.3l-17-42.3c-0.1-0.3-0.4-0.5-0.8-0.5h-15.7c-0.6,0-1,0.6-0.8,1.1l25.5,63.4l-25.5,63.4C147.9,346.3,148.3,346.9,148.8,346.9z"/>
+                <path fill="var(--mk)" d="M332.7,233.2v-14.6c0-0.4-0.4-0.8-0.8-0.8H285c-0.4,0-0.8,0.4-0.8,0.8v55.6v16.2v55.6c0,0.4,0.4,0.8,0.8,0.8h46.9c0.4,0,0.8-0.4,0.8-0.8v-14.6c0-0.4-0.4-0.8-0.8-0.8h-31.5v-40.2h26.4c0.4,0,0.8-0.4,0.8-0.8v-14.6c0-0.4-0.4-0.8-0.8-0.8h-26.4V234h31.5C332.3,234,332.7,233.7,332.7,233.2z"/>
+                <path fill="var(--mk)" d="M363.1,297.1v-16.2V234h4c13.9,0,21,7.9,21,23.4c0,12.8-4.7,20.3-14.3,22.7l-9,2.2l25.7,64c0.1,0.3,0.4,0.5,0.8,0.5H407c0.6,0,1-0.6,0.8-1.1l-21.4-53.3c11.5-6.3,18-18.6,18-35c0-29.2-19.2-39.6-37.1-39.6h-19.4c-0.4,0-0.8,0.4-0.8,0.8v62.2v16.2v49c0,0.4,0.4,0.8,0.8,0.8h14.6c0.4,0,0.8-0.4,0.8-0.8V297.1z"/>
+                <path fill="var(--acc)" d="M434,346.9h-14.6c-0.4,0-0.8-0.4-0.8-0.8V218.7c0-0.4,0.4-0.8,0.8-0.8H434c0.4,0,0.8,0.4,0.8,0.8v127.4C434.8,346.5,434.4,346.9,434,346.9z"/>
+                <path fill="var(--acc)" d="M485.9,217.9h-16.2h-17.1h-7.4c-0.4,0-0.8,0.4-0.8,0.8v14.6c0,0.4,0.4,0.8,0.8,0.8h24.5v112c0,0.4,0.4,0.8,0.8,0.8h14.6c0.4,0,0.8-0.4,0.8-0.8V234h25.9c0.5,0,0.8-0.5,0.6-0.9l-6-14.9c-0.1-0.2-0.3-0.4-0.6-0.4H485.9z"/>
+                <path fill="var(--mk)" d="M591,217.9h-15.7c-0.3,0-0.6,0.2-0.8,0.5L554.2,269l-20.3-50.6c-0.1-0.3-0.4-0.5-0.8-0.5h-6.5h-9.5c-0.5,0-0.8,0.5-0.6,0.9l6.2,15.3h0l23.4,58.2V346c0,0.4,0.4,0.8,0.8,0.8h14.6c0.4,0,0.8-0.4,0.8-0.8v-53.8l29.4-73.3C591.9,218.4,591.5,217.9,591,217.9z"/>
+              </g>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <header class="dxt-pagehead">
+    <div class="dxt-pagehead-inner">
+      <div style="min-width:0">
+        <span class="dxt-eyebrow">Commodities · B3</span>
+        <h1>Fixação e MtM de commodities agrícolas</h1>
+        <p>Travei parte da safra: quanto ganho ou perco hoje e quanto ainda falta fixar?</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <noscript><p class="aviso atencao">Esta ferramenta precisa de JavaScript para buscar os preços e calcular.</p></noscript>
+
+    <section class="dxt-card" id="entrada" aria-labelledby="t1">
+      <h2 id="t1"><span class="n">1</span><span id="tituloSafra">Sua safra</span></h2>
+      <div class="chips" id="mercadorias" role="group" aria-label="Mercadoria"></div>
+      <div class="campos">
+        <div class="campo"><label for="sentido">Você vai</label>
+          <select id="sentido" class="dxt-select"><option value="vender">Vender</option><option value="comprar">Comprar</option></select></div>
+        <div class="campo"><label for="volumeTotal" id="rotuloVolume">Volume total</label><input id="volumeTotal" class="dxt-input" inputmode="decimal" autocomplete="off" /></div>
+        <div class="campo"><label for="unidade">Unidade</label><select id="unidade" class="dxt-select"></select></div>
+        <div class="campo"><label for="data">Data de referência</label><input id="data" type="date" class="dxt-input" /></div>
+      </div>
+      <div id="avisoData" role="status" aria-live="polite"></div>
+      <details id="opcoes">
+        <summary>Mais opções: base, dólar e volume a fixar</summary>
+        <div class="campos">
+          <div class="campo"><label for="base" id="rotuloBase">Base na praça</label><input id="base" class="dxt-input" inputmode="text" autocomplete="off" /><p class="dica">Preço da sua praça menos o futuro. Pode ser negativa.</p></div>
+          <div class="campo"><label for="dolar">Dólar da data (R$/US$)</label><input id="dolar" class="dxt-input" inputmode="decimal" autocomplete="off" /><p class="dica" id="dicaDolar"></p></div>
+          <div class="campo" id="campoTravado"><label for="dolarTravado">Dólar já travado (opcional)</label><input id="dolarTravado" class="dxt-input" inputmode="decimal" autocomplete="off" /><p class="dica">Só muda o preço médio fixado em reais.</p></div>
+          <div class="campo"><label for="vencAberto">Vencimento do volume a fixar</label><select id="vencAberto" class="dxt-select"></select><p class="dica">Preço usado para estimar o que falta.</p></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="dxt-card" id="fixacoes" aria-labelledby="t2">
+      <h2 id="t2"><span class="n">2</span>O que já está fixado</h2>
+      <p class="aviso" id="avisoExemplo" hidden>Exemplo fictício, montado com os preços do dia. <button type="button" id="limpar">Limpar e usar os meus números</button></p>
+      <div id="linhas" style="margin-top:14px"></div>
+      <div class="acoes">
+        <div class="lado"><button type="button" class="dxt-btn dxt-btn--ghost" id="adicionar">+ Adicionar fixação</button><button type="button" class="dxt-btn dxt-btn--ghost" id="exemplo">Ver um exemplo</button></div>
+        <button type="button" class="dxt-btn" id="calcular">Calcular</button>
+      </div>
+      <details>
+        <summary>Futuro B3 ou a termo: qual escolher?</summary>
+        <ul class="memoria">
+          <li><b>Futuro B3:</b> contrato comprado ou vendido em bolsa, com ajuste diário em dinheiro.</li>
+          <li><b>A termo:</b> preço fixado em contrato físico com cliente ou fornecedor, que se realiza na entrega.</li>
+          <li>Se o mesmo lote tem os dois, lance só um. O volume não fica travado duas vezes.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="dxt-card" id="resultado" aria-labelledby="t3">
+      <h2 id="t3"><span class="n">3</span><span id="tituloResultado">Resultado</span></h2>
+      <p class="so-papel" id="papel"></p>
+      <div id="saida" aria-live="polite"><p class="fonte">Buscando os preços da B3…</p></div>
+    </section>
+
+    <!-- Convites. Quando o formulário existir (JI-173), entra nestes blocos, com o texto de consentimento (JI-178). -->
+    <div class="convites" id="convites" hidden>
+      <div class="dxt-card convite" data-convite="relatorio">
+        <h3>Leve este resultado para a sua reunião</h3>
+        <p>Relatório com as posições, o MtM e a memória de cálculo.</p>
+        <div class="lado"><button type="button" class="dxt-btn dxt-btn--ghost" id="imprimir">Imprimir ou salvar em PDF</button><button type="button" class="dxt-btn dxt-btn--ghost" id="copiar">Copiar resumo</button></div>
+      </div>
+      <div class="dxt-card convite" data-convite="conversa">
+        <h3>Quer discutir este resultado?</h3>
+        <p>Em 30 minutos olhamos a sua política de fixação, a exposição à base e ao dólar e como apurar este número todo mês.</p>
+        <label><input type="checkbox" id="incluirResumo" /> Incluir o resumo do resultado no e-mail</label>
+        <a class="dxt-btn" id="conversar" href="mailto:contato@dexterityit.com.br">Conversar com a Dexterity</a>
+      </div>
+    </div>
+    <p class="fonte" id="fonte"></p>
+  </main>
+
+  <footer class="dxt-footer">
+    <div class="dxt-footer-inner">
+      <div class="dxt-footer-brand">
+        <a href="https://www.dexterityit.com.br" aria-label="Dexterity IT Solutions">
+          <svg class="dxt-logo" viewBox="0 0 445.4 100" role="img" aria-label="Dexterity IT Solutions"
+               style="--mk:var(--dxt-off);--acc:var(--dxt-cerceta)">
+            <g transform="scale(0.64475) translate(-206.8,-19)">
+                  <path fill="var(--mk)" d="M306.8,41.1c0,6.7-1.3,13.1-3.8,19.1s-6.1,11.4-10.8,16.1c-4.7,4.7-10.2,8.4-16.1,10.8c-6,2.5-12.4,3.8-19.1,3.8c-0.2,0-1.8,0-3.4,0c-1.1,0-2.2,0-2.8,0.1c-0.4,0-0.7-0.2-0.9-0.5l-21.6-35.4l-21-34.4c-0.4-0.6,0.1-1.5,0.8-1.5h48.5h49.2c0.5,0,1,0.4,1,1v10V41.1z"/>
+                  <path fill="var(--acc)" d="M318.4,40.7c0,0.1,0,0.2,0,0.3c0,0.1,0,0.2,0,0.3c0,0.1,0,0.2,0,0.3c0,0.1,0,0.2,0,0.3c0.1,6.6,1.4,12.9,3.9,18.8c2.5,5.9,6.1,11.3,10.7,15.9c4.7,4.7,10.2,8.4,16.1,10.8c6,2.5,12.4,3.8,19.1,3.8h17.4h15.7c0.8,0,1.2-0.8,0.8-1.5l-10-16.4l-10.9-17.8c-6.8-11.2-14.9-20.2-24.5-26.4c-9.6-6.2-20.8-9.6-33.9-9.6h-3.4c-0.5,0-1,0.4-1,1V30V40.7z"/>
+                  <path fill="var(--mk)" d="M306.8,152.3c0-6.7-1.3-13.1-3.8-19.1s-6.1-11.4-10.8-16.1c-4.7-4.7-10.2-8.4-16.1-10.8c-6-2.5-12.4-3.8-19.1-3.8c-0.2,0-1.8,0-3.4,0c-1.1,0-2.2,0-2.8-0.1c-0.4,0-0.7,0.2-0.9,0.5l-21.6,35.4l-21,34.4c-0.4,0.6,0.1,1.5,0.8,1.5h48.5h49.2c0.5,0,1-0.4,1-1v-10V152.3z"/>
+                  <path fill="var(--mk)" d="M368.2,102.5c-6.7,0-13.1,1.3-19.1,3.8s-11.4,6.1-16.1,10.8c-4.7,4.7-8.3,10.1-10.8,16.1c-2.5,5.9-3.8,12.4-3.8,19c0,0,0,0.1,0,0.1s0,0.1,0,0.1c0,0,0,0,0,0c0,0,0,0,0,0v5.1v5.1v5.8v4.8c0,0.5,0.5,1,1,1c12.5-0.4,24.5-3.9,35-9.9c10.8-6.2,20.1-15.1,26.8-26.1l10.9-17.8l10-16.3c0.4-0.6-0.1-1.5-0.8-1.5h-15.7H368.2z"/>
+                </g>
+            <g transform="translate(152,17) scale(0.51123) translate(-17.5,-217.5)">
+                  <path fill="var(--mk)" d="M41.5,346.9h-23c-0.4,0-0.8-0.4-0.8-0.8V218.6c0-0.4,0.4-0.8,0.8-0.8h23c10.5,0,19.9,5.4,26.3,15.3c7.2,11,10.8,27.6,10.8,49.3c0,21.7-3.6,38.3-10.8,49.3C61.3,341.5,52,346.9,41.5,346.9zM33.9,330.7h7.6c13.1,0,21-18.1,21-48.4s-7.8-48.4-21-48.4h-7.6V330.7z"/>
+                  <path fill="var(--mk)" d="M141.3,233.2v-14.6c0-0.4-0.4-0.8-0.8-0.8H93.6c-0.4,0-0.8,0.4-0.8,0.8v55.6v16.2v55.6c0,0.4,0.4,0.8,0.8,0.8h46.9c0.4,0,0.8-0.4,0.8-0.8v-14.6c0-0.4-0.4-0.8-0.8-0.8H109v-40.2h26.4c0.4,0,0.8-0.4,0.8-0.8v-14.6c0-0.4-0.4-0.8-0.8-0.8H109V234h31.5C141,234,141.3,233.7,141.3,233.2z"/>
+                  <path fill="var(--mk)" d="M148.8,346.9h15.7c0.3,0,0.6-0.2,0.8-0.5l17-42.3l17,42.3c0.1,0.3,0.4,0.5,0.8,0.5h15.7c0.6,0,1-0.6,0.8-1.1L191,282.3l19.4-48.3h22.8v112c0,0.4,0.4,0.8,0.8,0.8h14.6c0.4,0,0.8-0.4,0.8-0.8V234H274c0.4,0,0.8-0.4,0.8-0.8v-14.6c0-0.4-0.4-0.8-0.8-0.8h-24.6h-16.2h-16.3H200c-0.3,0-0.6,0.2-0.8,0.5l-17,42.3l-17-42.3c-0.1-0.3-0.4-0.5-0.8-0.5h-15.7c-0.6,0-1,0.6-0.8,1.1l25.5,63.4l-25.5,63.4C147.9,346.3,148.3,346.9,148.8,346.9z"/>
+                  <path fill="var(--mk)" d="M332.7,233.2v-14.6c0-0.4-0.4-0.8-0.8-0.8H285c-0.4,0-0.8,0.4-0.8,0.8v55.6v16.2v55.6c0,0.4,0.4,0.8,0.8,0.8h46.9c0.4,0,0.8-0.4,0.8-0.8v-14.6c0-0.4-0.4-0.8-0.8-0.8h-31.5v-40.2h26.4c0.4,0,0.8-0.4,0.8-0.8v-14.6c0-0.4-0.4-0.8-0.8-0.8h-26.4V234h31.5C332.3,234,332.7,233.7,332.7,233.2z"/>
+                  <path fill="var(--mk)" d="M363.1,297.1v-16.2V234h4c13.9,0,21,7.9,21,23.4c0,12.8-4.7,20.3-14.3,22.7l-9,2.2l25.7,64c0.1,0.3,0.4,0.5,0.8,0.5H407c0.6,0,1-0.6,0.8-1.1l-21.4-53.3c11.5-6.3,18-18.6,18-35c0-29.2-19.2-39.6-37.1-39.6h-19.4c-0.4,0-0.8,0.4-0.8,0.8v62.2v16.2v49c0,0.4,0.4,0.8,0.8,0.8h14.6c0.4,0,0.8-0.4,0.8-0.8V297.1z"/>
+                  <path fill="var(--acc)" d="M434,346.9h-14.6c-0.4,0-0.8-0.4-0.8-0.8V218.7c0-0.4,0.4-0.8,0.8-0.8H434c0.4,0,0.8,0.4,0.8,0.8v127.4C434.8,346.5,434.4,346.9,434,346.9z"/>
+                  <path fill="var(--acc)" d="M485.9,217.9h-16.2h-17.1h-7.4c-0.4,0-0.8,0.4-0.8,0.8v14.6c0,0.4,0.4,0.8,0.8,0.8h24.5v112c0,0.4,0.4,0.8,0.8,0.8h14.6c0.4,0,0.8-0.4,0.8-0.8V234h25.9c0.5,0,0.8-0.5,0.6-0.9l-6-14.9c-0.1-0.2-0.3-0.4-0.6-0.4H485.9z"/>
+                  <path fill="var(--mk)" d="M591,217.9h-15.7c-0.3,0-0.6,0.2-0.8,0.5L554.2,269l-20.3-50.6c-0.1-0.3-0.4-0.5-0.8-0.5h-6.5h-9.5c-0.5,0-0.8,0.5-0.6,0.9l6.2,15.3h0l23.4,58.2V346c0,0.4,0.4,0.8,0.8,0.8h14.6c0.4,0,0.8-0.4,0.8-0.8v-53.8l29.4-73.3C591.9,218.4,591.5,217.9,591,217.9z"/>
+                </g>
+          </svg>
+        </a>
+        <p>Consultoria SAP especializada em Tesouraria e Risco.</p>
+        <address>
+          Rua Visconde do Rio Branco, 1488 — Conj. 909<br />
+          Centro · Curitiba · PR<br />
+          CEP 80420-210
+        </address>
+      </div>
+
+      <div>
+        <h4 class="dxt-eyebrow dxt-eyebrow-muted">Ferramentas</h4>
+        <ul>
+          <li><a href="https://www.dexterityit.com.br/calculadora-mtm-ndf" data-ferramenta>Calculadora MTM NDF</a></li>
+          <li><a href="https://www.dexterityit.com.br/titulos-publicos" data-ferramenta>Títulos Públicos</a></li>
+          <li><a href="https://www.dexterityit.com.br/derivativos-listados-b3" data-ferramenta>Derivativos Listados B3</a></li>
+          <li><a href="https://www.dexterityit.com.br/indicadores-economicos" data-ferramenta>Indicadores Econômicos</a></li>
+          <li><a href="https://www.dexterityit.com.br/cotacao-de-moedas" data-ferramenta>Cotação de Moedas</a></li>
+          <li><a href="https://www.dexterityit.com.br/ibge" data-ferramenta>Séries IBGE</a></li>
+          <li><a href="https://www.dexterityit.com.br/commodities-agricolas" data-ferramenta>Commodities Agrícolas</a></li>
+          <li><a href="https://www.dexterityit.com.br/fixacao-commodities" data-ferramenta aria-current="page">Fixação e MtM de Commodities</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="dxt-eyebrow dxt-eyebrow-muted">Empresa</h4>
+        <ul>
+          <li><a href="https://www.dexterityit.com.br/solucoes">Soluções</a></li>
+          <li><a href="https://www.dexterityit.com.br/cursos">Cursos</a></li>
+          <li><a href="https://www.dexterityit.com.br/experiencia">Experiência</a></li>
+          <li><a href="https://www.dexterityit.com.br/contato">Falar com a gente</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="dxt-footer-nota">
+      <div>
+        <p>
+          Os preços de ajuste e o dólar são obtidos automaticamente do Boletim Diário do Mercado da B3. Os
+          resultados servem para conferência e apoio operacional; não são recomendação de investimento, de
+          fixação ou de hedge, nem apuração contábil. A Dexterity IT Solutions não se responsabiliza por
+          decisões tomadas com base neles. Confirme sempre os valores na publicação oficial da B3 e com a sua
+          corretora.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/moldura.js"></script>
+<script type="module">
+  // Só tela: nenhuma conta aqui. O cálculo está em lib/fixacao.js, com teste em tests/fixacao.test.mjs.
+  import { ErroEntrada, calcularFixacao, converterVolume, estaVencido, lerNumero, mercadoriasDaFixacao, vencimentosPossiveis } from "/lib/fixacao.js";
+  import { dataValida, decomporTicker, diasDeSemanaAntes, fimDeSemana, hojeEmSaoPaulo, rotuloData, rotuloVencimento } from "/lib/calculos.js";
+
+  const $ = (id) => document.getElementById(id);
+  const Moldura = window.Moldura || { aviso(){}, rolarPara(el){ el.scrollIntoView(); } };
+  const MERCADORIAS = mercadoriasDaFixacao();
+  const HOJE = hojeEmSaoPaulo();
+  const JANELA = 21;                       // pregões que o Boletim Diário guarda
+  const CHAVE = "dexterity-fixacao-v1";
+
+  // Gancho da medição de uso (JI-171). Ainda não envia nada; nunca passar valores digitados aqui.
+  function registrarEvento(nome){ void nome; }
+
+  // ================= ESTADO =================
+  // Um formulário por mercadoria, guardado só neste navegador.
+  const vazio = (m) => ({ sentido: "vender", volume: "", unidade: m.unidadesVolume[0].id, base: "0,00", travado: "", vencAberto: "", linhas: [], exemplo: false, novo: true });
+  let salvo = {};
+  try { salvo = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { /* bloqueado ou corrompido: começa do zero */ }
+  const formularios = {};
+  for (const m of MERCADORIAS){
+    const f = salvo.formularios && salvo.formularios[m.id];
+    formularios[m.id] = f && Array.isArray(f.linhas) ? { ...vazio(m), ...f } : vazio(m);
+  }
+  const pedida = new URLSearchParams(location.search).get("mercadoria") || salvo.mercadoria;
+  let m = MERCADORIAS.find((x) => x.id === pedida) || MERCADORIAS.find((x) => x.id === "milho");
+  let f = formularios[m.id];
+
+  let pregoes = [], cadastro = {};
+  let mercado = { data: HOJE, contratos: [], dolar: null, estado: "carregando" }; // carregando | ok | manual
+  let manuais = {};                        // preços digitados: "milho|2027-09" → texto (valem para a data)
+  let dolarDigitado = null;
+  let ultimo = null;                       // último resultado calculado
+  let carga = 0;
+
+  function guardar(){
+    try { localStorage.setItem(CHAVE, JSON.stringify({ mercadoria: m.id, formularios })); } catch (e) { /* segue sem lembrar */ }
+  }
+
+  // ================= FORMATOS E DOM =================
+  const num = (n, min = 2, max = min) => n.toLocaleString("pt-BR", { minimumFractionDigits: min, maximumFractionDigits: max }).replace("-", "−");
+  const vol = (n) => num(n, 0, 2);
+  const simbolo = { BRL: "R$", USD: "US$" };
+  const medida = () => m.unidade.split("/")[1];
+  const dinheiro = (n, moeda) => n === null ? "—" : `${n < 0 && num(n) !== "−0,00" ? "−" : ""}${simbolo[moeda]} ${num(Math.abs(n))}`;
+  const comSinal = (n) => n === null ? "—" : `${n > 0 ? "+" : ""}${num(n)}`;
+  const cor = (n) => n > 0 ? "ganho" : n < 0 ? "perda" : "";
+  const nomeUnidade = () => m.unidadesVolume[0].id;
+
+  function h(tag, attrs = {}, ...filhos){
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)){
+      if (v === undefined || v === null || v === false) continue;
+      if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "class") el.className = v;
+      else if (k === "value") el.value = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    el.append(...filhos.filter((x) => x !== null && x !== undefined && x !== false));
+    return el;
+  }
+  const aviso = (tipo, ...filhos) => h("p", { class: `aviso ${tipo}` }, ...filhos);
+  const acao = (texto, fn) => h("button", { type: "button", onclick: fn }, texto);
+
+  // ================= DADOS DA B3 =================
+  async function chamar(caminho){
+    const r = await fetch(caminho);
+    if (r.status === 404) return null;
+    const corpo = await r.json().catch(() => null);
+    if (!r.ok || !corpo) throw new Error((corpo && corpo.erro) || `HTTP ${r.status}`);
+    return corpo;
+  }
+  const contratosDe = () => mercado.contratos.filter((c) => c.codigo === m.codigo);
+  const contratoDe = (venc) => contratosDe().find((c) => c.vencimento === venc) || null;
+  function vencimentoExato(venc){
+    const c = Object.entries(cadastro).find(([, x]) => x.codigo === m.codigo && x.venc === venc);
+    return c ? c[1].vencimento : undefined;
+  }
+  function precoDe(venc){
+    const c = contratoDe(venc);
+    if (c && Number.isFinite(c.ajuste)) return c.ajuste;
+    const digitado = lerNumero(manuais[`${m.id}|${venc}`]);
+    return digitado > 0 ? digitado : null;
+  }
+  const dolarAtual = () => dolarDigitado !== null ? lerNumero(dolarDigitado) : mercado.dolar;
+
+  /** Carrega a data; `procurar` volta até o último pregão publicado. */
+  async function carregar(data, { procurar = false } = {}){
+    const minha = ++carga;
+    manuais = {}; dolarDigitado = null;
+    mercado = { data, contratos: [], dolar: null, estado: "carregando" };
+    $("data").value = data;
+    $("avisoData").replaceChildren(h("p", { class: "fonte" }, "Buscando os preços da B3…"));
+    desenharResultado();
+
+    const anterior = (d) => pregoes.find((x) => x < d) || diasDeSemanaAntes(d, 1)[0];
+    const usarAnterior = () => { const d = anterior(data); return acao(`Usar ${rotuloData(d)}`, () => carregar(d, { procurar: true })); };
+    const concluir = (dados, ...avisoNos) => {
+      if (minha !== carga) return;
+      mercado = dados;
+      $("data").value = dados.data;
+      $("avisoData").replaceChildren(...avisoNos.filter(Boolean));
+      if (f.novo && dados.estado === "ok") montarExemplo();
+      desenharTudo();
+    };
+    const semDados = { data, contratos: [], dolar: null, estado: "manual" };
+
+    if (data > HOJE) return concluir(semDados, aviso("atencao", `${rotuloData(data)} ainda não aconteceu.`, acao("Usar o último pregão", () => carregar(HOJE, { procurar: true }))));
+    if (!procurar && (fimDeSemana(data) || (pregoes.length && data >= pregoes.at(-1) && !pregoes.includes(data)))){
+      return concluir(semDados, aviso("atencao", `Não houve pregão em ${rotuloData(data)}.`, usarAnterior()));
+    }
+    if (pregoes.length > JANELA && data < pregoes[JANELA]){
+      return concluir(semDados, aviso("", `A B3 guarda ${JANELA} pregões no Boletim Diário. Para ${rotuloData(data)}, digite os preços de mercado e o dólar.`));
+    }
+
+    try {
+      const datas = procurar ? (pregoes.length ? pregoes.filter((d) => d <= data) : [...(fimDeSemana(data) ? [] : [data]), ...diasDeSemanaAntes(data, 6)]).slice(0, 6) : [data];
+      let p = null;
+      for (const d of datas){ p = await chamar(`/api/pregao?data=${d}`); if (p || minha !== carga) break; }
+      if (minha !== carga) return;
+      if (!p) return concluir(semDados, aviso("atencao", `A B3 ainda não publicou o ajuste de ${rotuloData(data)}: ele sai depois do fechamento.`, usarAnterior()));
+      let dolar = null;
+      try { const i = await chamar(`/api/indicadores?data=${p.data}`); dolar = i && Number.isFinite(i.dolar) ? i.dolar : null; } catch (e) { /* a pessoa digita */ }
+      concluir({ data: p.data, contratos: p.contratos, dolar, estado: "ok" },
+        procurar && p.data !== data && p.data !== HOJE ? h("p", { class: "fonte" }, `Último pregão publicado: ${rotuloData(p.data)}.`) : null);
+    } catch (e){
+      concluir(semDados, aviso("falha", "A B3 não respondeu. Digite os preços de mercado ou ", acao("tente de novo", () => carregar(data, { procurar }))));
+    }
+  }
+
+  // ================= EXEMPLO =================
+  const TAMANHOS = { boi: [100000, "comprar"], milho: [120000], soja: [500000], "soja-santos": [30000], "cafe-arabica": [20000], etanol: [6000] };
+  function montarExemplo(){
+    const c = contratosDe().filter((x) => Number.isFinite(x.ajuste) && !estaVencido(x.vencimento, mercado.data, vencimentoExato(x.vencimento))).sort((a, b) => a.vencimento < b.vencimento ? -1 : 1);
+    if (!c.length) { f.novo = false; return false; }
+    const [total, sentido = "vender"] = TAMANHOS[m.id];
+    const v1 = c[Math.min(1, c.length - 1)], v2 = c[Math.min(2, c.length - 1)];
+    const lotes = (parte) => String(Math.max(1, Math.round(total * parte / m.tamanho)));
+    const preco = (x) => num(Math.round(x * 2) / 2);
+    Object.assign(f, vazio(m), {
+      novo: false, exemplo: true, sentido, volume: vol(total), vencAberto: v1.vencimento,
+      linhas: [
+        { tipo: "futuro", venc: v1.vencimento, qtd: lotes(.3), preco: preco(v1.ajuste * .96) },
+        { tipo: "futuro", venc: v2.vencimento, qtd: lotes(.15), preco: preco(v2.ajuste * 1.02) },
+        { tipo: "termo", venc: v1.vencimento, qtd: vol(total * .2), unidade: nomeUnidade(), preco: preco(v1.ajuste * .98) },
+      ],
+    });
+    return true;
+  }
+
+  // ================= FORMULÁRIO =================
+  function opcoesVencimento(select, valor){
+    const v = vencimentosPossiveis(contratosDe().map((c) => c.vencimento), mercado.data);
+    const grupo = (rotulo, lista) => lista.length ? h("optgroup", { label: rotulo }, ...lista.map((x) => h("option", { value: x }, rotuloVencimento(x)))) : null;
+    const todos = [...v.listados, ...v.outros, ...v.anteriores];
+    select.replaceChildren(...[
+      h("option", { value: "" }, "Escolha"),
+      valor && !todos.includes(valor) ? h("option", { value: valor }, rotuloVencimento(valor)) : null,
+      grupo("Com preço na B3", v.listados), grupo(v.listados.length ? "Sem preço na B3" : "Próximos meses", v.outros), grupo("Meses anteriores", v.anteriores),
+    ].filter(Boolean));
+    select.value = valor || "";
+  }
+
+  function mudou(){ f.exemplo = false; f.novo = false; $("avisoExemplo").hidden = true; guardar(); desenharResultado(); }
+
+  function desenharLinhas(){
+    $("linhas").replaceChildren(...f.linhas.map((l, i) => {
+      const id = (n) => `l${i}-${n}`;
+      const futuro = l.tipo === "futuro";
+      const campo = (n, rotulo, ...el) => h("div", { class: "campo", "data-campo": `posicoes.${i}.${n}` }, h("label", { for: id(n) }, rotulo), ...el);
+      const venc = h("select", { id: id("vencimento"), class: "dxt-select", onchange: (e) => { l.venc = e.target.value; mudou(); } });
+      opcoesVencimento(venc, l.venc);
+      const tipo = h("select", { id: id("tipo"), class: "dxt-select", onchange: (e) => { l.tipo = e.target.value; l.qtd = ""; l.unidade = nomeUnidade(); l.moeda = undefined; mudou(); desenharLinhas(); } },
+        h("option", { value: "futuro" }, "Futuro B3"), h("option", { value: "termo" }, "A termo"));
+      tipo.value = l.tipo;
+      const qtd = h("input", { id: id("quantidade"), class: "dxt-input", inputmode: "decimal", autocomplete: "off", value: l.qtd, oninput: (e) => { l.qtd = e.target.value; mudou(); } });
+      const preco = h("input", { id: id("preco"), class: "dxt-input", inputmode: "decimal", autocomplete: "off", value: l.preco, oninput: (e) => { l.preco = e.target.value; mudou(); } });
+      const escolha = (rotulo, opcoes, valor, fn) => { const s = h("select", { class: "dxt-select", "aria-label": rotulo, onchange: (e) => { fn(e.target.value); mudou(); } }, ...opcoes.map(([v, t]) => h("option", { value: v }, t))); s.value = valor; return s; };
+      const unidade = !futuro && m.unidadesVolume.length > 1 ? escolha("Unidade do volume", m.unidadesVolume.map((u) => [u.id, u.id]), l.unidade || nomeUnidade(), (v) => { l.unidade = v; }) : null;
+      const moeda = !futuro && m.moeda === "USD" ? escolha("Moeda do preço", [["USD", "US$"], ["BRL", "R$"]], l.moeda || "USD", (v) => { l.moeda = v; }) : null;
+      return h("div", { class: "fixacao", role: "group", "aria-label": `Fixação ${i + 1}` },
+        campo("tipo", "Tipo", tipo),
+        campo("vencimento", futuro ? "Vencimento" : "Vencimento de referência", venc),
+        campo("quantidade", futuro ? "Contratos" : m.unidadesVolume.length > 1 ? "Volume" : `Volume (${m.unidadesVolume[0].nome})`, unidade ? h("div", { class: "junto" }, qtd, unidade) : qtd, h("p", { class: "dica", "data-dica": i })),
+        campo("preco", moeda ? `Preço por ${medida()}` : `Preço (${m.unidade})`, moeda ? h("div", { class: "junto" }, preco, moeda) : preco),
+        h("button", { type: "button", class: "remover", "aria-label": `Remover fixação ${i + 1}`, title: "Remover", onclick: () => { f.linhas.splice(i, 1); mudou(); desenharLinhas(); } }, "×"));
+    }));
+    desenharErros([]);
+  }
+
+  function desenharFormulario(){
+    $("mercadorias").replaceChildren(...MERCADORIAS.map((x) => h("button", { type: "button", "aria-pressed": String(x === m), onclick: () => {
+      m = x; f = formularios[m.id];
+      if (f.novo && mercado.estado === "ok") montarExemplo();
+      guardar(); desenharTudo();
+    } }, x.nome)));
+    const comprar = f.sentido === "comprar";
+    $("tituloSafra").textContent = comprar ? "Sua compra" : "Sua safra";
+    $("rotuloVolume").textContent = comprar ? "Volume total a comprar" : "Volume total a vender";
+    $("sentido").value = f.sentido;
+    $("volumeTotal").value = f.volume;
+    $("unidade").replaceChildren(...m.unidadesVolume.map((u) => h("option", { value: u.id }, u.nome)));
+    $("unidade").value = f.unidade;
+    $("rotuloBase").textContent = `Base na praça (${m.unidade})`;
+    $("base").value = f.base;
+    $("dolar").value = dolarDigitado !== null ? dolarDigitado : mercado.dolar ? num(mercado.dolar, 4) : "";
+    $("dicaDolar").textContent = mercado.dolar ? `B3, 16h de ${rotuloData(mercado.data)}. Você pode trocar.` : "Digite o dólar da data.";
+    $("campoTravado").hidden = m.moeda !== "USD";
+    $("dolarTravado").value = f.travado;
+    opcoesVencimento($("vencAberto"), vencAberto());
+    $("avisoExemplo").hidden = !f.exemplo;
+  }
+  function vencAberto(){
+    if (f.vencAberto) return f.vencAberto;
+    const abertos = f.linhas.map((l) => l.venc).filter((v) => v && !vencida(v)).sort();
+    if (abertos.length) return abertos.at(-1);
+    const c = contratosDe().map((x) => x.vencimento).filter((v) => !vencida(v)).sort();
+    return c[Math.min(1, c.length - 1)] || "";
+  }
+  const vencida = (v) => estaVencido(v, mercado.data, vencimentoExato(v));
+
+  function desenharErros(campos){
+    document.querySelectorAll("[data-erro]").forEach((x) => x.remove());
+    document.querySelectorAll("[aria-invalid]").forEach((x) => { x.removeAttribute("aria-invalid"); x.removeAttribute("aria-describedby"); });
+    for (const { campo, mensagem } of campos){
+      const caixa = document.querySelector(`[data-campo="${campo}"]`) || ($(campo) && $(campo).closest(".campo"));
+      const el = caixa && caixa.querySelector("input, select");
+      if (!el) continue;
+      el.setAttribute("aria-invalid", "true");
+      el.setAttribute("aria-describedby", `erro-${campo}`);
+      caixa.append(h("p", { class: "erro", id: `erro-${campo}`, "data-erro": true }, mensagem));
+      if (caixa.closest("details")) caixa.closest("details").open = true;
+    }
+  }
+
+  // ================= RESULTADO =================
+  function entradaAtual(){
+    const texto = (t, padrao = null) => String(t ?? "").trim() === "" ? padrao : (lerNumero(t) ?? NaN);
+    return {
+      mercadoria: m, sentido: f.sentido,
+      volumeTotal: converterVolume(lerNumero(f.volume), f.unidade, m),
+      base: texto(f.base, 0),
+      dolar: dolarDigitado !== null ? texto(dolarDigitado) : mercado.dolar,
+      dolarTravado: m.moeda === "USD" ? texto(f.travado) : null,
+      precoAberto: precoDe(vencAberto()),
+      posicoes: f.linhas.map((l) => {
+        const c = contratoDe(l.venc);
+        const futuro = l.tipo === "futuro";
+        return {
+          tipo: l.tipo, vencimento: l.venc, preco: lerNumero(l.preco), mercado: precoDe(l.venc), mercadoAnterior: c ? c.ajuste_anterior : null,
+          vencido: !!l.venc && vencida(l.venc),
+          ...(futuro ? { contratos: lerNumero(l.qtd) } : { volume: converterVolume(lerNumero(l.qtd), l.unidade || nomeUnidade(), m), moeda: l.moeda }),
+        };
+      }),
+    };
+  }
+
+  const nomePosicao = (p) => `${p.tipo === "futuro" ? "Futuro B3" : "A termo"} ${rotuloVencimento(p.vencimento)}`;
+
+  function frase(r){
+    const t = r.total[m.moeda];
+    const comprar = f.sentido === "comprar";
+    const temFuturo = r.futuros, temTermo = r.termos;
+    if (Math.abs(t) < 0.005) return "Na média, seus preços travados estão iguais ao mercado de hoje.";
+    const abaixo = (t < 0) !== comprar;
+    const partes = [`${t < 0 ? "Perda" : "Ganho"} a mercado: na média, seus preços travados estão ${abaixo ? "abaixo" : "acima"} do mercado de hoje.`];
+    if (temFuturo) partes.push("O resultado dos futuros tende a ser compensado pelo preço do produto que eles protegem.");
+    if (temTermo) partes.push("Na fixação a termo, o preço já está definido: o MtM mostra a diferença para o mercado.");
+    return partes.join(" ");
+  }
+
+  function pedirPrecos(vencs){
+    return h("div", { class: "campos nao-imprime" }, ...vencs.map((v) => h("div", { class: "campo" },
+      h("label", { for: `m-${v}` }, `Preço de mercado ${rotuloVencimento(v)} (${m.unidade})`),
+      h("input", { id: `m-${v}`, class: "dxt-input", inputmode: "decimal", autocomplete: "off", value: manuais[`${m.id}|${v}`] || "", onchange: (e) => { manuais[`${m.id}|${v}`] = e.target.value; desenharResultado(); } }))));
+  }
+
+  function memoria(e, r){
+    const casas = (n) => num(n, 2, 4);
+    const b = e.base ? ` ${e.base < 0 ? "−" : "+"} ${casas(Math.abs(e.base))}` : "";
+    const s = f.sentido === "vender" ? "−1" : "+1";
+    const itens = r.posicoes.map((p) => {
+      if (p.situacao === "vencida") return `${nomePosicao(p)}: vencida, fora do MtM. Conta ${vol(p.volume)} ${nomeUnidade()} no volume e no preço médio.`;
+      if (!p.mtm) return `${nomePosicao(p)}: falta o preço ou o dólar.`;
+      const bruto = casas(e.posicoes[r.posicoes.indexOf(p)].mercado);
+      const mercadoTxt = p.tipo === "futuro" ? bruto : p.moeda !== m.moeda ? `(${bruto}${b}) × ${num(e.dolar, 4)}` : `${bruto}${b}`;
+      return `${nomePosicao(p)}: ${s} × (${mercadoTxt} − ${casas(p.preco)}) × ${vol(p.volume)} ${nomeUnidade()} = ${dinheiro(p.mtm[p.moeda], p.moeda)}`;
+    });
+    itens.push(`Volume fixado: ${vol(r.fixado)} ÷ ${vol(e.volumeTotal)} ${nomeUnidade()} = ${num(r.pctFixado, 2)}%.`);
+    if (r.medioFixado) itens.push(`Preço médio fixado: média dos preços ponderada pelo volume${e.base ? "; nos futuros, soma-se a base" : ""}. Inclui as fixações vencidas.`);
+    if (r.medioTotal) itens.push(r.excesso ? "Preço médio total: desconta do valor fixado o excesso, a preço de hoje, e divide pelo volume total." : `Preço médio total: valor já fixado mais ${vol(r.aFixar)} ${nomeUnidade()} ${r.aFixar ? `a ${casas(e.precoAberto)}${b} (${rotuloVencimento(vencAberto())}${mercado.estado === "ok" ? ", ajuste B3" : ""})` : ""}, dividido pelo volume total.`);
+    if (e.dolar) itens.push(`Conversão pelo dólar de ${num(e.dolar, 4)}${dolarDigitado === null ? `, publicado pela B3 para ${rotuloData(mercado.data)}` : ", informado por você"}.${e.dolarTravado ? ` O preço médio fixado em reais usa o dólar travado de ${num(e.dolarTravado, 4)}.` : ""}`);
+    return h("ul", { class: "memoria" }, ...itens.map((t) => h("li", {}, t)));
+  }
+
+  function limites(){
+    const itens = [
+      "Não é o resultado da safra: o MtM olha só as fixações, não o produto que ainda vai ser entregue.",
+      "A base continua aberta: o futuro trava o preço da bolsa, não o da sua praça.",
+      "A fixação a termo aparece pelo valor na entrega, sem desconto a valor presente. O valor justo é menor em módulo.",
+      "Não entram margem de garantia, corretagem, emolumentos, imposto, opções nem posições já encerradas.",
+      "Não é apuração contábil.",
+    ];
+    if (m.moeda === "USD") itens.splice(2, 0, "Travar em dólar não trava reais. Um NDF ou outro hedge cambial não entra nesta conta.", "O valor em reais dos futuros é aproximado: no caixa, cada ajuste usa o dólar do seu dia. Fixação a termo em reais é comparada pelo dólar à vista, não pelo dólar a termo.");
+    return h("ul", { class: "memoria" }, ...itens.map((t) => h("li", {}, t)),
+      m.moeda === "USD" ? h("li", {}, h("a", { href: "https://www.dexterityit.com.br/calculadora-mtm-ndf", "data-ferramenta": true }, "Calcular o MtM de um NDF")) : null);
+  }
+
+  function desenharResultado(){
+    ultimo = null;
+    const saida = $("saida");
+    const abertos = [...saida.querySelectorAll("details")].map((d) => d.open);
+    $("convites").hidden = true;
+    $("fonte").textContent = "Seus números não saem do seu navegador.";
+    if (mercado.estado === "carregando"){ $("tituloResultado").textContent = "Resultado"; return saida.replaceChildren(h("p", { class: "fonte" }, "Buscando os preços da B3…")); }
+    $("tituloResultado").textContent = `Resultado em ${rotuloData(mercado.data)}`;
+
+    let e, r;
+    try { e = entradaAtual(); r = calcularFixacao(e); desenharErros([]); }
+    catch (erro){
+      if (!(erro instanceof ErroEntrada)) throw erro;
+      desenharErros(erro.campos);
+      desenharDicas([]);
+      return saida.replaceChildren(aviso("", erro.campos.length === 1 ? erro.campos[0].mensagem : "Complete os campos marcados para ver o resultado."));
+    }
+    desenharDicas(r.posicoes);
+    const un = nomeUnidade();
+    const nos = [];
+    const principal = m.moeda, outra = principal === "BRL" ? "USD" : "BRL";
+
+    r.posicoes.filter((p) => p.precoDistante).forEach((p) => nos.push(aviso("atencao", `Confira o preço de ${nomePosicao(p)}: ${num(p.preco, 2, 4)} está muito distante do mercado (${num(p.mercado, 2, 4)}).`)));
+    if (r.semPreco.length){
+      nos.push(aviso("atencao", `Falta o preço de mercado de ${r.semPreco.map(rotuloVencimento).join(", ")}. O total só aparece com todos os preços.`), pedirPrecos(r.semPreco));
+    }
+    if (r.faltaDolar) nos.push(aviso("atencao", "Informe o dólar da data para converter.", acao("Informar o dólar", () => { $("opcoes").open = true; $("dolar").focus(); })));
+
+    if (r.total){
+      nos.push(h("div", { class: `total ${cor(r.total[principal])}` }, h("span", {}, dinheiro(r.total[principal], principal)), r.total[outra] === null ? null : h("small", {}, dinheiro(r.total[outra], outra))),
+        h("p", { class: "frase" }, frase(r)));
+    } else if (!f.linhas.length) nos.push(h("p", { class: "frase" }, "Nada fixado ainda: 100% do volume está a mercado."));
+    else if (r.posicoes.every((p) => p.situacao === "vencida")) nos.push(h("p", { class: "frase" }, "Todas as fixações já venceram: não há MtM em aberto."));
+
+    const preco = (x) => x === null ? null : principal === "USD" && x.BRL !== null ? [`US$ ${num(x.USD)}`, `R$ ${num(x.BRL)}`] : [dinheiro(x[principal], principal), null];
+    const kpi = (rotulo, valor, ...pe) => h("div", {}, h("span", { class: "rotulo" }, rotulo), h("b", {}, valor), ...pe.filter(Boolean).map((t) => h("small", {}, t)));
+    const pf = r.medioFixado && preco(r.medioFixado), pt = r.medioTotal && preco(r.medioTotal);
+    const eq = r.equivale;
+    const cambio = principal !== "USD" ? null : e.dolarTravado ? "em R$ pelo dólar travado" : "câmbio não travado";
+    nos.push(h("div", { class: "kpis" },
+      kpi("Já fixado", `${num(r.pctFixado, 0, 1)}%`, `${vol(r.fixado)} ${un}`),
+      r.excesso ? kpi("Excesso de fixação", `${vol(r.excesso)} ${un}`, `${num(r.pctFixado - 100, 0, 1)}% além do total`)
+        : kpi("Falta fixar", `${vol(r.aFixar)} ${un}`, r.aFixar ? `${vol(eq.contratos)} ${eq.contratos === 1 ? "contrato" : "contratos"}${eq.resto ? ` + ${vol(eq.resto)} ${un}` : ""}` : "tudo fixado"),
+      kpi("Preço médio fixado", pf ? pf[0] : "—", pf && pf[1], pf ? `travado, por ${medida()}` : "nada fixado", pf && cambio),
+      kpi(f.sentido === "comprar" ? "Preço médio da compra" : "Preço médio da safra", pt ? pt[0] : "—", pt && pt[1], pt ? `estimativa de hoje, por ${medida()}` : "falta preço do volume a fixar")));
+    if (!r.medioTotal && precoDe(vencAberto()) === null && !r.semPreco.includes(vencAberto()) && vencAberto()) nos.push(pedirPrecos([vencAberto()]));
+
+    const pct = Math.min(r.pctFixado, 100);
+    nos.push(h("div", { class: "barra", role: "img", "aria-label": `Fixado ${num(r.pctFixado, 0, 1)}%` },
+      pct > 0 ? h("span", { class: r.excesso ? "passou" : "feito", style: `width:${pct}%` }, pct >= 25 ? `Fixado ${num(r.pctFixado, 0, 1)}%` : "") : null,
+      pct < 100 ? h("span", {}, pct <= 72 ? `A fixar ${num(100 - pct, 0, 1)}%` : "") : null));
+    if (r.excesso) nos.push(aviso("atencao", "Você fixou mais que o volume total. Confira se o mesmo lote não entrou como futuro e também como fixação a termo."));
+
+    for (const p of r.posicoes){
+      const moedaP = principal === "USD" ? ` ${simbolo[p.moeda]}` : "";
+      const estado = p.situacao === "vencida" ? "vencida: fora do MtM" : p.situacao === "sem-preco" ? "sem preço de mercado" : p.situacao === "sem-dolar" ? "falta o dólar" : p.tipo === "termo" && e.base ? "mercado já com a base" : null;
+      const c = (l, t, cl) => h("div", { "data-l": l, class: cl }, t);
+      nos.push(h("div", { class: "posicao" }, h("div", {}, h("b", {}, nomePosicao(p)), estado && h("small", {}, estado)),
+        c("Volume", `${vol(p.volume)} ${un}`), c("Preço fixado", num(p.preco, 2, 4) + moedaP), c("Mercado", p.mercado === null ? "—" : num(p.mercado, 2, 4) + moedaP),
+        c("MtM em R$", p.mtm ? comSinal(p.mtm.BRL) : "—", p.mtm ? cor(p.mtm.BRL) : ""), c("MtM em US$", p.mtm ? comSinal(p.mtm.USD) : "—", p.mtm ? cor(p.mtm.USD) : "")));
+    }
+    const sub = (titulo, pe, v) => v && h("div", { class: "subtotal" }, h("span", {}, titulo, h("small", {}, pe)), h("b", { class: cor(v[principal]) }, dinheiro(v[principal], principal)));
+    nos.push(sub("Futuros", "já liquidado pelos ajustes diários", r.futuros), sub("Fixação a termo", "a realizar na entrega, sem desconto a valor presente", r.termos),
+      sub("Último ajuste diário dos futuros", "parte do resultado acima que veio do último pregão", r.ajusteDoDia));
+    nos.push(h("details", {}, h("summary", {}, "Como chegamos nesses números"), memoria(e, r)), h("details", {}, h("summary", {}, "O que este número não mostra"), limites()));
+    saida.replaceChildren(...nos.filter(Boolean));
+    saida.querySelectorAll("details").forEach((d, i) => { d.open = !!abertos[i]; });
+
+    if (r.total || !f.linhas.length || r.posicoes.every((p) => p.situacao === "vencida")){ ultimo = { e, r }; $("convites").hidden = false; }
+    $("fonte").textContent = `${mercado.estado === "ok" ? `Preços de ajuste: B3, Boletim Diário do Mercado, pregão de ${rotuloData(mercado.data)}. ` : "Preços de mercado informados por você. "}Seus números não saem do seu navegador.`;
+    $("papel").textContent = `${m.nome} · ${f.sentido === "vender" ? "venda" : "compra"} de ${vol(e.volumeTotal)} ${un}${e.base ? ` · base ${num(e.base)} ${m.unidade}` : ""}${f.exemplo ? " · EXEMPLO FICTÍCIO" : ""} · www.dexterityit.com.br/fixacao-commodities`;
+    prepararEmail();
+  }
+
+  function desenharDicas(posicoes){
+    document.querySelectorAll("[data-dica]").forEach((el) => {
+      const p = posicoes[Number(el.dataset.dica)];
+      const l = f.linhas[Number(el.dataset.dica)];
+      el.textContent = p && (p.tipo === "futuro" || (l.unidade && l.unidade !== nomeUnidade())) ? `= ${vol(p.volume)} ${nomeUnidade()}` : "";
+    });
+  }
+
+  function desenharTudo(){ desenharFormulario(); desenharLinhas(); desenharResultado(); }
+
+  // ================= RELATÓRIO E CONVERSA =================
+  function resumo(){
+    const { r } = ultimo, un = nomeUnidade(), t = (v) => m.moeda === "USD" ? `${dinheiro(v.USD, "USD")} (${dinheiro(v.BRL, "BRL")})` : `${dinheiro(v.BRL, "BRL")} (${dinheiro(v.USD, "USD")})`;
+    return [
+      `Fixação e MtM: ${m.nome}, ${rotuloData(mercado.data)}${f.exemplo ? " (exemplo fictício)" : ""}`,
+      r.total && `MtM: ${t(r.total)}`,
+      `Fixado: ${num(r.pctFixado, 0, 1)}% (${vol(r.fixado)} ${un})`,
+      r.excesso ? `Excesso de fixação: ${vol(r.excesso)} ${un}` : `Falta fixar: ${vol(r.aFixar)} ${un}`,
+      r.medioFixado && `Preço médio fixado: ${t(r.medioFixado)} por ${medida()}`,
+      r.medioTotal && `Preço médio total, estimativa de hoje: ${t(r.medioTotal)} por ${medida()}`,
+      ...r.posicoes.map((p) => `- ${nomePosicao(p)}: ${vol(p.volume)} ${un} a ${simbolo[p.moeda]} ${num(p.preco, 2, 4)}${p.mtm ? `, MtM ${t(p.mtm)}` : ", vencida"}`),
+      "www.dexterityit.com.br/fixacao-commodities",
+    ].filter(Boolean).join("\n");
+  }
+  function prepararEmail(){
+    const corpo = $("incluirResumo").checked && ultimo ? `\n\n${resumo()}` : "";
+    $("conversar").href = `mailto:contato@dexterityit.com.br?subject=${encodeURIComponent("Fixação de commodities: quero conversar")}&body=${encodeURIComponent(`Olá! Usei a ferramenta de fixação e MtM e quero conversar sobre o resultado.${corpo}`)}`;
+  }
+  $("incluirResumo").addEventListener("change", prepararEmail);
+  $("conversar").addEventListener("click", () => registrarEvento("conversa"));
+  $("imprimir").addEventListener("click", () => { registrarEvento("imprimiu"); window.print(); });
+  let antesDeImprimir = [];
+  window.addEventListener("beforeprint", () => { antesDeImprimir = [...document.querySelectorAll("#saida details")].map((d) => [d, d.open]); antesDeImprimir.forEach(([d]) => { d.open = true; }); });
+  window.addEventListener("afterprint", () => antesDeImprimir.forEach(([d, aberto]) => { d.open = aberto; }));
+  $("copiar").addEventListener("click", async () => {
+    if (!ultimo) return;
+    const b = $("copiar"); let ok = true;
+    try { await navigator.clipboard.writeText(resumo()); }
+    catch (e){ const a = h("textarea", { value: resumo(), style: "position:fixed;opacity:0" }); document.body.append(a); a.select(); ok = document.execCommand("copy"); a.remove(); }
+    b.textContent = ok ? "Resumo copiado" : "Não foi possível copiar";
+    if (ok) Moldura.aviso("Resumo copiado");
+    setTimeout(() => { b.textContent = "Copiar resumo"; }, 2500);
+  });
+
+  // ================= EVENTOS =================
+  $("sentido").addEventListener("change", (e) => { f.sentido = e.target.value; mudou(); desenharFormulario(); });
+  $("volumeTotal").addEventListener("input", (e) => { f.volume = e.target.value; mudou(); });
+  $("unidade").addEventListener("change", (e) => { f.unidade = e.target.value; mudou(); });
+  $("base").addEventListener("input", (e) => { f.base = e.target.value; mudou(); });
+  $("dolarTravado").addEventListener("input", (e) => { f.travado = e.target.value; mudou(); });
+  $("dolar").addEventListener("input", (e) => { dolarDigitado = e.target.value; desenharResultado(); });
+  $("vencAberto").addEventListener("change", (e) => { f.vencAberto = e.target.value; mudou(); });
+  $("data").addEventListener("change", (e) => { if (dataValida(e.target.value) && e.target.value >= "2015-01-01") carregar(e.target.value); });
+  $("adicionar").addEventListener("click", () => {
+    f.linhas.push({ tipo: "futuro", venc: vencAberto(), qtd: "", preco: "" });
+    mudou(); desenharLinhas(); desenharResultado();
+    $(`l${f.linhas.length - 1}-quantidade`).focus();
+  });
+  $("limpar").addEventListener("click", () => {
+    Object.assign(f, vazio(m), { novo: false, sentido: f.sentido, linhas: [{ tipo: "futuro", venc: "", qtd: "", preco: "" }] });
+    guardar(); desenharTudo(); $("volumeTotal").focus();
+  });
+  $("exemplo").addEventListener("click", () => {
+    const meus = !f.exemplo && f.linhas.some((l) => l.qtd || l.preco);
+    if (meus && !confirm("O exemplo substitui os números que você digitou nesta mercadoria. Continuar?")) return;
+    if (montarExemplo()){ registrarEvento("exemplo"); guardar(); desenharTudo(); }
+  });
+  $("calcular").addEventListener("click", () => {
+    desenharResultado();
+    const errado = document.querySelector('[aria-invalid="true"]');
+    if (errado) return errado.focus();
+    registrarEvento("calculou");
+    Moldura.rolarPara($("resultado"));
+  });
+
+  // ================= INÍCIO =================
+  $("data").max = HOJE;
+  desenharFormulario();
+  const [cal, cad] = await Promise.allSettled([chamar("/api/pregoes"), chamar("/api/contratos")]);
+  if (cal.status === "fulfilled" && cal.value && Array.isArray(cal.value.datas)) pregoes = cal.value.datas;
+  if (cad.status === "fulfilled" && cad.value){
+
+    for (const [t, c] of Object.entries(cad.value.contratos)) cadastro[t] = { ...c, venc: decomporTicker(t)?.vencimento };
+  }
+  await carregar(HOJE, { procurar: true });
+</script>
+</body>
+</html>

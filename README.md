@@ -15,6 +15,22 @@ Mercado da Dexterity IT Solutions).
 | **https://www.dexterityit.com.br/commodities-agricolas** | Página do site (Odoo) com a ferramenta incorporada — endereço público e canônico. Gerada a partir de `site/`. No ar desde 23/11/2026. |
 | **https://cotacao-commodities.vercel.app** | A aplicação em si (projeto `cotacao-commodities` do time `dexterityit` na Vercel, ligado ao GitHub `dfg-dexterity/marketdatacommodity`), usada no `iframe` da página do site. No ar desde 23/11/2026. |
 
+## Fixação e MtM (`/fixacao`)
+
+Segunda ferramenta deste repositório, na mesma publicação: a pessoa informa a safra e o que já fixou
+(futuro da B3 ou a termo) e vê o MtM em R$ e US$, o percentual fixado, o que falta e os preços médios.
+Endereço público: https://www.dexterityit.com.br/fixacao-commodities (página do site ainda **não publicada**).
+
+- Tela em `fixacao/index.html`, sem nenhuma conta; cálculo em `lib/fixacao.js`, com as convenções no topo.
+- Três casos de conferência em `tests/fixacao.test.mjs` e, digitados na tela, em `tests/fixacao.smoke.cjs`
+  (com `PORT=8151 npm run dev` no ar: `node tests/fixacao.smoke.cjs`; exige Playwright).
+- Parâmetros: `?embed=1` e `?mercadoria=milho` (o `id` do catálogo).
+- Os números digitados ficam só no navegador (`localStorage`); nunca enviar nem registrar.
+- Fixação a termo sem desconto a valor presente, dito na tela. Café conilon fora até conferir na B3 por que
+  a variação por contrato vem multiplicada pelo dólar (visto em 19/11, 21/12 e 22/12/2026).
+- Dólar: em SJC e ICF a B3 converte o ajuste pelo mesmo dólar da ferramenta (RTDOLD1); em SOY usa outra
+  taxa, 0,15% a 0,26% maior nos pregões de 21 e 22/12/2026. Na soja FOB Santos o valor em R$ é aproximado.
+
 ## Mercadorias
 
 Catálogo único em `lib/mercadorias.js` — as funções e a página importam o mesmo arquivo. Tamanho do
@@ -65,7 +81,8 @@ outro domínio e os arquivos antigos `PrecosSemanal*.txt` respondiam 403; vale r
 - `assets/` — `dexterity.css`, logo e favicon (comuns aos apps) e `moldura.js` (conversa com a página do site no iframe).
 - `tests/` — `node --test` com amostras reais da B3 em `tests/fixtures/` (sem rede).
 - `scripts/dev.mjs` — servidor local com as funções de `/api` (arquivo comum, não editar aqui).
-- `site/` — kit do site: `build.mjs`, `casca-site.html` (comuns) e `paginas/commodities-agricolas.json`.
+- `fixacao/` — tela da ferramenta de fixação e MtM; o cálculo está em `lib/fixacao.js`.
+- `site/` — kit do site: `build.mjs`, `casca-site.html` (comuns) e `paginas/*.json` (uma por ferramenta).
 
 ## API
 

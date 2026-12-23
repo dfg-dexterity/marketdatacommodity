@@ -1,0 +1,79 @@
+{
+  "slug": "fixacao-commodities",
+  "app": "https://cotacao-commodities.vercel.app/fixacao",
+  "categoria": "MTM · Commodities",
+  "titulo": "Fixação e MtM de Commodities",
+  "tituloSEO": "Fixação e MtM de commodities agrícolas: quanto falta fixar",
+  "metaDescricao": "Informe a safra e o que já travou em bolsa ou a termo: veja o MtM de hoje em R$ e US$, quanto falta fixar e o preço médio, com os ajustes da B3. Sem cadastro.",
+  "lead": "Travei parte da safra: quanto ganho ou perco hoje e quanto ainda falta fixar? Informe o volume e as fixações de milho, soja, boi gordo, café arábica ou etanol, em futuro da B3 ou a termo, e veja o resultado a mercado, o percentual fixado e o preço médio.",
+  "nota": "A ferramenta roda no seu navegador, sem cadastro, e os números que você digita não saem dele. Os preços vêm do Boletim Diário da B3. O resultado serve para conferência: não é recomendação nem apuração contábil.",
+  "secoes": [
+    {
+      "titulo": "O que a ferramenta calcula",
+      "paragrafos": [
+        "O resultado a mercado (MtM) compara o preço de cada fixação com o preço de ajuste da B3 na data. Para quem vende, preço travado acima do mercado é ganho e abaixo é perda; para quem compra, é o contrário. O total sai em reais e em dólares, linha por linha, com a memória de cálculo.",
+        "A ferramenta também soma o volume fixado, mostra quanto falta em sacas, arrobas, toneladas ou metros cúbicos e em número de contratos, e calcula dois preços médios: o do volume já travado e o da safra inteira, com o que falta estimado ao preço de hoje."
+      ]
+    },
+    {
+      "titulo": "Futuro da B3 e fixação a termo",
+      "paragrafos": [
+        "No contrato futuro, o MtM é a soma dos ajustes diários: já passou pelo caixa. Ele costuma ser compensado pelo preço do produto que protege. Na fixação a termo, o preço está definido no contrato com o cliente ou o fornecedor, e a diferença para o mercado só se realiza na entrega. Por isso os dois aparecem em subtotais separados.",
+        "A fixação a termo é mostrada pelo valor na entrega, sem desconto a valor presente. A base, que é o preço da sua praça menos o futuro, entra na comparação a termo e no preço médio."
+      ]
+    },
+    {
+      "titulo": "Commodity em dólar não é câmbio travado",
+      "paragrafos": [
+        "Os contratos de soja e de café arábica são cotados em dólares. Travar o preço em dólar não trava o valor em reais: enquanto o câmbio não for travado, a ferramenta converte pelo dólar do dia e avisa. Se você já travou o dólar, informe a taxa para ver o preço médio fixado em reais.",
+        "Fixação a termo em reais de mercadoria cotada em dólar também pode ser lançada: a comparação usa o dólar à vista da data, e não o dólar a termo."
+      ]
+    },
+    {
+      "titulo": "De onde vêm os preços",
+      "paragrafos": [
+        "Os preços de ajuste e o dólar são os do Boletim Diário do Mercado da B3, que guarda os últimos 21 pregões. Para datas mais antigas ou vencimentos sem preço publicado, você digita o preço de mercado. Enquanto faltar um preço, a ferramenta não mostra total: um total parcial enganaria."
+      ]
+    }
+  ],
+  "comoUsar": [
+    "Escolha a mercadoria, diga se vai vender ou comprar e informe o volume total. A tela abre com um exemplo fictício; clique em Limpar para usar os seus números.",
+    "Lance cada fixação: futuro da B3 em número de contratos, ou a termo em volume, com o vencimento e o preço travado. Se o mesmo lote tem os dois, lance só um.",
+    "Em Mais opções, ajuste a base da sua praça, o dólar da data e o vencimento usado para estimar o que falta fixar. Clique em Calcular.",
+    "Abra Como chegamos nesses números para conferir a conta, e imprima ou salve em PDF para levar à reunião."
+  ],
+  "faq": [
+    {
+      "pergunta": "MtM negativo quer dizer que perdi dinheiro com a safra?",
+      "resposta": "Não necessariamente. O MtM olha só as fixações. Se você vendeu futuro e o preço subiu, os ajustes saíram do caixa, mas o produto que você ainda vai entregar vale mais. Na fixação a termo não há essa compensação: o preço já está definido, e o MtM mostra quanto ele difere do mercado."
+    },
+    {
+      "pergunta": "O que é a base?",
+      "resposta": "É o preço do produto na sua praça menos o preço do contrato futuro. Ela muda com frete, qualidade, oferta local e prazo de pagamento, e pode ser negativa. Travar o futuro não trava a base."
+    },
+    {
+      "pergunta": "Por que o preço médio da safra muda todo dia?",
+      "resposta": "Porque ele junta o que já foi travado, que não muda, com o volume que falta fixar, estimado ao preço de ajuste do dia mais a base. Quanto maior o percentual fixado, menos ele oscila."
+    },
+    {
+      "pergunta": "Posso usar o número na contabilidade?",
+      "resposta": "Use como conferência. A apuração contábil exige critérios que ficam fora desta conta, como desconto a valor presente, risco de crédito e a política de hedge accounting da empresa."
+    },
+    {
+      "pergunta": "Vocês guardam o que eu digito?",
+      "resposta": "Não. O cálculo é feito no seu navegador, que também guarda os campos para a próxima visita. Só os preços são buscados na internet."
+    }
+  ],
+  "etiquetas": [
+    "Ajustes B3",
+    "R$ e US$"
+  ],
+  "descricaoCartao": "Quanto a safra já fixada ganha ou perde hoje, quanto falta fixar e a que preço médio, em bolsa e a termo, com os ajustes da B3.",
+  "outras": [
+    "commodities-agricolas",
+    "calculadora-mtm-ndf",
+    "cotacao-de-moedas",
+    "taxas-referenciais"
+  ],
+  "ordem": 4
+}
