@@ -1,7 +1,7 @@
 // Fixação e MtM: os três casos de conferência (preços fictícios) e as situações de limite.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { calcularFixacao, converterVolume, estaVencido, lerNumero, mercadoriasDaFixacao, vencimentosPossiveis } from '../lib/fixacao.js'
+import { calcularFixacao, converterVolume, estaVencido, lerNumero, mercadoriasDaFixacao, pregaoCompleto, vencimentosPossiveis } from '../lib/fixacao.js'
 import { MERCADORIAS, mercadoriaDe } from '../lib/mercadorias.js'
 
 const perto = (real, esperado, casas = 2) => assert.ok(Math.abs(real - esperado) < 0.5 * 10 ** -casas, `esperado ${esperado}, veio ${real}`)
@@ -134,6 +134,14 @@ test('vencimentos: listados, meses anteriores e os que não têm preço, sem rep
   assert.deepEqual([v.anteriores[0], v.anteriores.at(-1)], ['2026-11', '2025-12'])
   assert.deepEqual([v.outros[0], v.outros[1], v.outros.at(-1)], ['2026-12', '2027-02', '2028-12'])
   assert.ok(!v.outros.includes('2027-03'))
+})
+
+test('pregão do dia incompleto: só vale com ajuste de todas as mercadorias', () => {
+  // como a B3 respondia às 15h de 23/12/2026: só o café arábica
+  assert.equal(pregaoCompleto([{ codigo: 'ICF', ajuste: 340 }]), false)
+  const todos = mercadoriasDaFixacao().map((m) => ({ codigo: m.codigo, ajuste: 1 }))
+  assert.equal(pregaoCompleto(todos), true)
+  assert.equal(pregaoCompleto(todos.map((c) => (c.codigo === 'CCM' ? { ...c, ajuste: null } : c))), false)
 })
 
 test('números em português', () => {

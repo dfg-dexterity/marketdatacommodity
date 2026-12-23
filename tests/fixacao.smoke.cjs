@@ -12,7 +12,7 @@ const ct = (codigo, vencimento, ajuste, ajuste_anterior = ajuste) => ({ ticker: 
 const API = {
   '/api/pregoes': { hoje: DATA, datas: ['2027-02-15', '2027-02-12', '2027-02-11'] },
   '/api/contratos': { data: DATA, contratos: { SJCF27: { codigo: 'SJC', vencimento: '2026-12-29' }, CCMH27: { codigo: 'CCM', vencimento: '2027-03-15' } } },
-  '/api/pregao': { data: DATA, contratos: [ct('CCM', '2027-03', 75.3, 74.9), ct('CCM', '2027-05', 76.1, 75.8), ct('CCM', '2027-07', 74), ct('SJC', '2027-03', 22.5), ct('SJC', '2027-05', 22.95), ct('SJC', '2027-07', 23.4), ct('BGI', '2027-02', 330), ct('BGI', '2027-05', 325)] },
+  '/api/pregao': { data: DATA, contratos: [ct('CCM', '2027-03', 75.3, 74.9), ct('CCM', '2027-05', 76.1, 75.8), ct('CCM', '2027-07', 74), ct('SJC', '2027-03', 22.5), ct('SJC', '2027-05', 22.95), ct('SJC', '2027-07', 23.4), ct('BGI', '2027-02', 330), ct('BGI', '2027-05', 325), ct('SOY', '2027-05', 457.6), ct('ICF', '2027-03', 341.4), ct('ETH', '2027-03', 3369)] },
 }
 
 async function abrir(b, { largura, embed, dolar }) {
@@ -95,6 +95,26 @@ const casos = [
     if (PASTA && n === 0 && largura === 1280 && !embed) await p.pdf({ path: `${PASTA}/caso1.pdf`, format: 'A4', margin: { top: '12mm', bottom: '12mm', left: '10mm', right: '10mm' } })
     await p.context().close()
   } }
-  await Promise.all([rodar(1280, false), rodar(1280, true), rodar(390, false), rodar(390, true)])
+  // à tarde: o pregão de hoje só tem o café; a tela abre no anterior e avisa se a pessoa insistir em hoje
+  const tarde = async () => {
+    const ctx = await b.newContext(); const p = await ctx.newPage(); p.setDefaultTimeout(8000)
+    await p.clock.setFixedTime(new Date('2027-02-15T18:00:00Z'))
+    await p.route('**/*', (r) => {
+      const u = new URL(r.request().url())
+      if (!u.pathname.startsWith('/api/')) return u.origin === BASE ? r.continue() : r.abort()
+      const data = u.searchParams.get('data')
+      const hoje = data === DATA
+      if (u.pathname === '/api/pregao') return r.fulfill({ json: { data, contratos: hoje ? [ct('ICF', '2027-03', 340)] : API['/api/pregao'].contratos } })
+      r.fulfill({ json: u.pathname === '/api/indicadores' ? { data, dolar: hoje ? null : 5.5 } : API[u.pathname] })
+    })
+    await p.goto(`${BASE}/fixacao/`); await p.waitForSelector('.total')
+    assert.equal(await p.inputValue('#data'), '2027-02-12', 'tarde: abre no último pregão completo')
+    await p.fill('#data', DATA); await p.waitForSelector('#avisoData .atencao')
+    assert.match(await p.innerText('#avisoData'), /ainda não publicou todos os ajustes de 15\/02\/2027/)
+    assert.equal(await p.locator('.total').count(), 0, 'tarde: total com preço faltando')
+    await p.click('#avisoData button'); await p.waitForSelector('.total')
+    await ctx.close(); console.log('ok pregão do dia incompleto')
+  }
+  await Promise.all([tarde(), rodar(1280, false), rodar(1280, true), rodar(390, false), rodar(390, true)])
   await b.close()
 })().catch((e) => { console.error(e.message); process.exit(1) })
