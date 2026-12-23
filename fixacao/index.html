@@ -326,7 +326,7 @@
   <script src="/assets/moldura.js"></script>
 <script type="module">
   // Só tela: nenhuma conta aqui. O cálculo está em lib/fixacao.js, com teste em tests/fixacao.test.mjs.
-  import { ErroEntrada, calcularFixacao, converterVolume, estaVencido, lerNumero, mercadoriasDaFixacao, vencimentosPossiveis } from "/lib/fixacao.js";
+  import { ErroEntrada, calcularFixacao, converterVolume, estaVencido, lerNumero, mercadoriasDaFixacao, pregaoCompleto, vencimentosPossiveis } from "/lib/fixacao.js";
   import { dataValida, decomporTicker, diasDeSemanaAntes, fimDeSemana, hojeEmSaoPaulo, rotuloData, rotuloVencimento } from "/lib/calculos.js";
 
   const $ = (id) => document.getElementById(id);
@@ -443,13 +443,20 @@
     try {
       const datas = procurar ? (pregoes.length ? pregoes.filter((d) => d <= data) : [...(fimDeSemana(data) ? [] : [data]), ...diasDeSemanaAntes(data, 6)]).slice(0, 6) : [data];
       let p = null;
-      for (const d of datas){ p = await chamar(`/api/pregao?data=${d}`); if (p || minha !== carga) break; }
+      // Procurando o último pregão, passa pelo dia que a B3 ainda está publicando; só fica com ele se não houver outro.
+      for (const d of datas){
+        const x = await chamar(`/api/pregao?data=${d}`);
+        if (minha !== carga) return;
+        if (x && (!p || pregaoCompleto(x.contratos))) p = x;
+        if (x && pregaoCompleto(x.contratos)) break;
+      }
       if (minha !== carga) return;
       if (!p) return concluir(semDados, aviso("atencao", `A B3 ainda não publicou o ajuste de ${rotuloData(data)}: ele sai depois do fechamento.`, usarAnterior()));
       let dolar = null;
       try { const i = await chamar(`/api/indicadores?data=${p.data}`); dolar = i && Number.isFinite(i.dolar) ? i.dolar : null; } catch (e) { /* a pessoa digita */ }
-      concluir({ data: p.data, contratos: p.contratos, dolar, estado: "ok" },
-        procurar && p.data !== data && p.data !== HOJE ? h("p", { class: "fonte" }, `Último pregão publicado: ${rotuloData(p.data)}.`) : null);
+      const nota = !pregaoCompleto(p.contratos) ? aviso("atencao", `A B3 ainda não publicou todos os ajustes de ${rotuloData(p.data)}.`, usarAnterior())
+        : procurar && p.data !== data ? h("p", { class: "fonte" }, `Último pregão com todos os ajustes: ${rotuloData(p.data)}.`) : null;
+      concluir({ data: p.data, contratos: p.contratos, dolar, estado: "ok" }, nota);
     } catch (e){
       concluir(semDados, aviso("falha", "A B3 não respondeu. Digite os preços de mercado ou ", acao("tente de novo", () => carregar(data, { procurar }))));
     }
@@ -459,7 +466,7 @@
   const TAMANHOS = { boi: [100000, "comprar"], milho: [120000], soja: [500000], "soja-santos": [30000], "cafe-arabica": [20000], etanol: [6000] };
   function montarExemplo(){
     const c = contratosDe().filter((x) => Number.isFinite(x.ajuste) && !estaVencido(x.vencimento, mercado.data, vencimentoExato(x.vencimento))).sort((a, b) => a.vencimento < b.vencimento ? -1 : 1);
-    if (!c.length) { f.novo = false; return false; }
+    if (!c.length) return false;
     const [total, sentido = "vender"] = TAMANHOS[m.id];
     const v1 = c[Math.min(1, c.length - 1)], v2 = c[Math.min(2, c.length - 1)];
     const lotes = (parte) => String(Math.max(1, Math.round(total * parte / m.tamanho)));
