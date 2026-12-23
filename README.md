@@ -19,7 +19,7 @@ Mercado da Dexterity IT Solutions).
 
 Segunda ferramenta deste repositório, na mesma publicação: a pessoa informa a safra e o que já fixou
 (futuro da B3 ou a termo) e vê o MtM em R$ e US$, o percentual fixado, o que falta e os preços médios.
-Endereço público: https://www.dexterityit.com.br/fixacao-commodities (página do site ainda **não publicada**).
+Endereço público: https://www.dexterityit.com.br/fixacao-commodities (publicada em 23/12/2026).
 
 - Tela em `fixacao/index.html`, sem nenhuma conta; cálculo em `lib/fixacao.js`, com as convenções no topo.
 - Três casos de conferência em `tests/fixacao.test.mjs` e, digitados na tela, em `tests/fixacao.smoke.cjs`
@@ -198,6 +198,14 @@ do kit (quatro `new-mtm-*`, `cotacao-titulos-publicos`, `bndes-um`, `ibge`, `con
 `marketdatacommoditymetals`), e a vitrine `/ferramentas` (view 5704) e a coluna "Ferramentas" do rodapé
 das demais páginas foram republicadas no Odoo com o cartão e o link desta ferramenta. Backups das 24
 views alteradas: views inativas 6149 a 6172 (`<key>_backup_20261123`).
+
+**Fixação e MtM de commodities**, publicada em 23/12/2026: página `/fixacao-commodities` (view **6254**, key
+`website.fixacao-commodities`, `website.page` **51**), SEO em pt_BR e item **57** no menu do Odoo, em
+Ferramentas. No mesmo dia, o cartão entrou na vitrine `/ferramentas` (view 5704) e o link, no rodapé das
+outras páginas: 24 views alteradas, com backup nas views inativas 6255 a 6278 (`<key>_backup_20261223`). Só
+essas partes foram trocadas; o resto de cada página ficou como estava. O `site/build.mjs` foi replicado nos
+demais repositórios do kit. O gerador já lista `/cotacao-de-fundos`, que nesse dia ainda não existia no site:
+por isso o cartão e o link dela ficaram de fora do que foi publicado.
 
 **Pendente**: pedir a indexação no Search Console (o `/sitemap.xml` do Odoo é cache e leva até 12 horas
 para incluir a página).
